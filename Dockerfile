@@ -21,6 +21,13 @@ RUN git init -q . \
  && git checkout -q FETCH_HEAD \
  && test "$(git rev-parse HEAD)" = "$AOOSERVER_COMMIT"
 
+# The app's 20 ms JUCE timer only passes server events (log lines) along, yet
+# wakes two threads 50 times a second: about 1% of a core on a small ARM
+# board, idle. Every 250 ms is plenty; the network thread blocks in poll()
+# and is not affected.
+RUN grep -q 'startTimer(20);' Source/Main.cpp \
+ && sed -i 's/startTimer(20);/startTimer(250);/' Source/Main.cpp
+
 # The Makefile asks pkg-config for libcurl, but the server never fetches a URL:
 # JUCE_USE_CURL=0 and --as-needed keep libcurl out of the binary, so the
 # runtime image needs only libc and libstdc++.
