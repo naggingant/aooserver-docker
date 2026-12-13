@@ -33,6 +33,15 @@ Arguments after the image name replace the default `--port 10998`; see
 `aooserver -h` (`--logdir`, `--blocklist`). In SonoBus, set the connection
 server to `<host>:10998`.
 
+### Settings
+
+| Variable | Default | What it does |
+|---|---|---|
+| `AOOSERVER_TIMER_MS` | `20` (upstream's) | How often the server's events are passed to the log. Upstream's 20 ms wakes two threads ~200 times a second, about 1% of a core on a small ARM board while idle; `250` cuts that about tenfold. The network thread is not affected. |
+
+This is the image's only change to upstream's code: unset, it behaves
+exactly like upstream.
+
 ## Updates
 
 - **Debian base and GitHub Actions:** Dependabot opens a monthly pull request
