@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # The Debian base digest in both FROM lines.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+  # Actions are pinned by commit.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

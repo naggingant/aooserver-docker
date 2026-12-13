@@ -1,0 +1,74 @@
+name: Image
+
+# Builds amd64 and arm64 on native runners, smoke-tests each, and on main
+# publishes ghcr.io/<owner>/aooserver as one multi-arch image tagged
+# `latest` and the short commit. Pull requests (Dependabot's included) only
+# build and test.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/aooserver
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: docker build --pull -t aooserver:test .
+
+      - name: Smoke test
+        run: bash test.sh aooserver:test
+
+      - name: Push this architecture
+        if: github.event_name != 'pull_request'
+        env:
+          ARCH: ${{ matrix.arch }}
+          ACTOR: ${{ github.actor }}
+          TOKEN: ${{ github.token }}
+        run: |
+          image="${IMAGE,,}"
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker tag aooserver:test "$image:build-$GITHUB_SHA-$ARCH"
+          docker push "$image:build-$GITHUB_SHA-$ARCH"
+
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    steps:
+      - name: Combine into one multi-arch tag
+        env:
+          ACTOR: ${{ github.actor }}
+          TOKEN: ${{ github.token }}
+        run: |
+          image="${IMAGE,,}"
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker buildx imagetools create \
+            -t "$image:latest" -t "$image:${GITHUB_SHA::7}" \
+            "$image:build-$GITHUB_SHA-amd64" "$image:build-$GITHUB_SHA-arm64"
+          docker buildx imagetools inspect "$image:latest"
