@@ -44,8 +44,9 @@ exactly like upstream.
 
 ## Updates
 
-- **Debian base and GitHub Actions:** Dependabot opens a monthly pull request
-  with the new digest or commit. Merging it rebuilds and publishes.
+- **Debian base:** Dependabot checks daily and opens a pull request with the
+  new digest. Merging it rebuilds and publishes.
+- **GitHub Actions:** the same, monthly, with the new commit.
 - **aooserver itself:** upstream changes rarely; bump `AOOSERVER_COMMIT` by
   hand.
 
