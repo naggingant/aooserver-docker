@@ -4,7 +4,7 @@
 # Dependabot bumps the two FROM digests (same tag, new digest); bump
 # AOOSERVER_COMMIT by hand when upstream changes.
 
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS build
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS build
 
 ARG AOOSERVER_REPO=https://github.com/essej/aooserver.git
 ARG AOOSERVER_COMMIT=81a4cf94cfc0b25a7efa8fdbb4d53a0ecf00f10b
@@ -38,7 +38,7 @@ RUN cd Builds/LinuxMakefile \
  && strip build/aooserver \
  && install -D -m 755 build/aooserver /out/aooserver
 
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 
 ARG AOOSERVER_COMMIT=81a4cf94cfc0b25a7efa8fdbb4d53a0ecf00f10b
 LABEL org.opencontainers.image.source="https://github.com/naggingant/aooserver-docker" \
